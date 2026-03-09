@@ -1,0 +1,274 @@
+<!DOCTYPE html>
+<html lang="en" data-theme="dark">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>TASKR — Task Management</title>
+  <link rel="stylesheet" href="styles.css" />
+</head>
+<body>
+
+  <!-- NOTIFICATION TOAST -->
+  <div class="toast-container" id="toastContainer" aria-live="polite"></div>
+
+  <!-- APP SHELL -->
+  <div class="app-shell">
+
+    <!-- SIDEBAR -->
+    <aside class="sidebar" id="sidebar">
+
+      <div class="sidebar-top">
+        <!-- Logo -->
+        <a href="#" class="logo">
+          TASKR<span class="logo-dot">.</span>
+        </a>
+
+        <!-- Theme toggle -->
+        <button class="theme-btn" id="themeToggle" aria-label="Toggle theme" title="Toggle light/dark mode">
+          <span class="theme-icon" id="themeIcon">◑</span>
+        </button>
+      </div>
+
+      <!-- Stats -->
+      <div class="sidebar-stats">
+        <div class="stat-item">
+          <span class="stat-num" id="statTotal">0</span>
+          <span class="stat-label">Total</span>
+        </div>
+        <div class="stat-item">
+          <span class="stat-num" id="statActive">0</span>
+          <span class="stat-label">Active</span>
+        </div>
+        <div class="stat-item">
+          <span class="stat-num" id="statDone">0</span>
+          <span class="stat-label">Done</span>
+        </div>
+      </div>
+
+      <!-- Category filters -->
+      <nav class="cat-nav" aria-label="Filter by category">
+        <p class="nav-label">( CATEGORIES )</p>
+        <ul class="cat-list" id="catList">
+          <li>
+            <button class="cat-btn active" data-cat="all">
+              <span class="cat-dot" style="background: var(--accent)"></span>
+              All Tasks
+              <span class="cat-count" id="countAll">0</span>
+            </button>
+          </li>
+          <li>
+            <button class="cat-btn" data-cat="Personal">
+              <span class="cat-dot" style="background:#7B2FFF"></span>
+              Personal
+              <span class="cat-count" id="countPersonal">0</span>
+            </button>
+          </li>
+          <li>
+            <button class="cat-btn" data-cat="Work">
+              <span class="cat-dot" style="background:#00C9FF"></span>
+              Work
+              <span class="cat-count" id="countWork">0</span>
+            </button>
+          </li>
+          <li>
+            <button class="cat-btn" data-cat="Urgent">
+              <span class="cat-dot" style="background:#FF4D4D"></span>
+              Urgent
+              <span class="cat-count" id="countUrgent">0</span>
+            </button>
+          </li>
+          <li>
+            <button class="cat-btn" data-cat="Learning">
+              <span class="cat-dot" style="background:#43E97B"></span>
+              Learning
+              <span class="cat-count" id="countLearning">0</span>
+            </button>
+          </li>
+        </ul>
+      </nav>
+
+      <!-- Sort -->
+      <div class="sidebar-sort">
+        <p class="nav-label">( SORT BY )</p>
+        <div class="sort-btns">
+          <button class="sort-btn active" data-sort="newest">Newest</button>
+          <button class="sort-btn" data-sort="priority">Priority</button>
+          <button class="sort-btn" data-sort="alpha">A → Z</button>
+        </div>
+      </div>
+
+      <!-- Mobile close -->
+      <button class="sidebar-close" id="sidebarClose" aria-label="Close sidebar">✕</button>
+
+    </aside>
+
+    <!-- MAIN -->
+    <main class="main-content">
+
+      <!-- Top bar -->
+      <header class="topbar">
+        <div class="topbar-left">
+          <button class="menu-btn" id="menuBtn" aria-label="Open menu">
+            <span></span><span></span><span></span>
+          </button>
+          <div class="search-wrap">
+            <span class="search-icon">⌕</span>
+            <input
+              type="search"
+              id="searchInput"
+              class="search-input"
+              placeholder="Search tasks…"
+              aria-label="Search tasks"
+            />
+            <button class="search-clear" id="searchClear" aria-label="Clear search" hidden>✕</button>
+          </div>
+        </div>
+        <div class="topbar-right">
+          <button class="add-btn" id="openFormBtn" aria-label="Add new task">
+            <span class="add-icon">+</span>
+            <span class="add-text">New Task</span>
+          </button>
+        </div>
+      </header>
+
+      <!-- Page heading -->
+      <div class="page-head">
+        <div class="page-head-left">
+          <p class="page-eyebrow" id="pageEyebrow">( ALL TASKS )</p>
+          <h1 class="page-title" id="pageTitle">Everything.</h1>
+        </div>
+        <div class="filter-status" id="filterStatus"></div>
+      </div>
+
+      <!-- Task list -->
+      <div class="task-list-wrap">
+
+        <!-- Empty state -->
+        <div class="empty-state" id="emptyState">
+          <div class="empty-icon">( ∅ )</div>
+          <h3>No tasks yet.</h3>
+          <p>Hit <strong>New Task</strong> to get started.</p>
+        </div>
+
+        <!-- No results -->
+        <div class="no-results" id="noResults" style="display:none">
+          <div class="empty-icon">( ? )</div>
+          <h3>Nothing found.</h3>
+          <p>Try a different search or filter.</p>
+        </div>
+
+        <!-- Task list -->
+        <ul class="task-list" id="taskList" aria-label="Task list"></ul>
+
+      </div>
+
+    </main>
+  </div>
+
+  <!-- TASK FORM MODAL -->
+  <div class="modal-overlay" id="modalOverlay" hidden aria-modal="true" role="dialog" aria-labelledby="modalTitle">
+    <div class="modal">
+
+      <div class="modal-header">
+        <h2 class="modal-title" id="modalTitle">New Task</h2>
+        <button class="modal-close" id="modalClose" aria-label="Close">✕</button>
+      </div>
+
+      <form class="task-form" id="taskForm" novalidate>
+
+        <!-- Hidden task ID for edit mode -->
+        <input type="hidden" id="taskId" value="" />
+
+        <!-- Title -->
+        <div class="form-group">
+          <label for="taskTitle" class="form-label">Title <span class="req">*</span></label>
+          <input
+            type="text" id="taskTitle" name="title"
+            class="form-input" placeholder="What needs to be done?"
+            maxlength="100" autocomplete="off"
+          />
+          <span class="form-error" id="titleError" role="alert"></span>
+        </div>
+
+        <!-- Description -->
+        <div class="form-group">
+          <label for="taskDesc" class="form-label">Description</label>
+          <textarea
+            id="taskDesc" name="description"
+            class="form-textarea" placeholder="Add some detail…"
+            rows="3" maxlength="500"
+          ></textarea>
+          <span class="char-count" id="charCount">0 / 500</span>
+        </div>
+
+        <!-- Priority + Category row -->
+        <div class="form-row">
+
+          <div class="form-group">
+            <label class="form-label">Priority <span class="req">*</span></label>
+            <div class="priority-btns" role="group" aria-label="Select priority">
+              <label class="priority-opt" for="pLow">
+                <input type="radio" id="pLow" name="priority" value="low" />
+                <span class="priority-face low">Low</span>
+              </label>
+              <label class="priority-opt" for="pMed">
+                <input type="radio" id="pMed" name="priority" value="medium" checked />
+                <span class="priority-face med">Medium</span>
+              </label>
+              <label class="priority-opt" for="pHigh">
+                <input type="radio" id="pHigh" name="priority" value="high" />
+                <span class="priority-face high">High</span>
+              </label>
+            </div>
+            <span class="form-error" id="priorityError" role="alert"></span>
+          </div>
+
+          <div class="form-group">
+            <label class="form-label">Category <span class="req">*</span></label>
+            <!-- Hidden real input so form/validation still works -->
+            <input type="hidden" id="taskCategory" name="category" value="" />
+            <div class="custom-select" id="categorySelect" role="combobox" aria-haspopup="listbox" aria-expanded="false" tabindex="0">
+              <div class="cs-face" id="categoryFace">
+                <span class="cs-val" id="categoryVal">Pick one…</span>
+                <span class="cs-arrow">▾</span>
+              </div>
+              <ul class="cs-dropdown" id="categoryDropdown" role="listbox" aria-label="Category">
+                <li class="cs-item" data-value="Personal" role="option">
+                  <span class="cs-item-dot" style="background:var(--cat-personal)"></span>Personal
+                </li>
+                <li class="cs-item" data-value="Work" role="option">
+                  <span class="cs-item-dot" style="background:var(--cat-work)"></span>Work
+                </li>
+                <li class="cs-item" data-value="Urgent" role="option">
+                  <span class="cs-item-dot" style="background:var(--cat-urgent)"></span>Urgent
+                </li>
+                <li class="cs-item" data-value="Learning" role="option">
+                  <span class="cs-item-dot" style="background:var(--cat-learning)"></span>Learning
+                </li>
+              </ul>
+            </div>
+            <span class="form-error" id="categoryError" role="alert"></span>
+          </div>
+
+        </div>
+
+        <!-- Form actions -->
+        <div class="form-actions">
+          <button type="button" class="btn-cancel" id="cancelBtn">Cancel</button>
+          <button type="submit" class="btn-save" id="saveBtn">Add Task</button>
+        </div>
+
+      </form>
+    </div>
+  </div>
+
+  <!-- Sidebar overlay (mobile) -->
+  <div class="sidebar-overlay" id="sidebarOverlay"></div>
+
+  <!-- Scripts -->
+  <script src="task.js"></script>
+  <script src="taskmanager.js"></script>
+  <script src="app.js"></script>
+
+</body>
+</html>
